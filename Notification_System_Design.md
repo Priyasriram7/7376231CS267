@@ -55,3 +55,21 @@ The notification system is designed to provide real-time and scheduled notificat
 - **Retry Mechanism**: Failed deliveries (e.g., email provider down) are retried with exponential backoff.
 - **Rate Limiting**: Prevent spamming users by implementing rate limits per user/channel.
 - **Horizontal Scaling**: The Workers can be scaled independently based on the queue depth.
+
+## Stage 1: Priority Inbox
+
+### Approach
+The Priority Inbox displays the top `n` most important unread notifications. Priority is determined by a combination of two factors:
+1. **Weight**: Notifications are weighted by their type. In descending order of importance: `Placement (Weight: 3)` > `Result (Weight: 2)` > `Event (Weight: 1)`.
+2. **Recency**: When weights are identical, the more recent notification (newer timestamp) takes precedence.
+
+### Maintaining Top N Efficiently
+As new notifications continuously arrive, re-sorting the entire list of unread notifications for every new arrival would be inefficient (O(N log N) time complexity).
+
+To maintain the top `n` notifications optimally:
+1. **Min-Heap (Priority Queue)**: We can use a Min-Heap of a fixed size `n`. 
+2. When a new notification arrives, we compare it with the root of the Min-Heap (the least important notification currently in the top `n`).
+3. If the new notification has a higher priority than the root, we pop the root and insert the new notification.
+4. This keeps the insertion of incoming notifications to a time complexity of `O(log n)`. Since `n` is small (e.g., 10, 15, 20), this operation is essentially `O(1)`, making it highly scalable for real-time high-throughput systems.
+
+*For simple implementation in code with small datasets, a bounded array that pushes, sorts, and pops the excess element is used which works well for `n=10`.*
