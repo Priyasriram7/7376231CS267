@@ -4,7 +4,7 @@ const VALID_STACKS = ['backend', 'frontend'];
 const VALID_LEVELS = ['debug', 'info', 'warn', 'error', 'fatal'];
 
 const VALID_BACKEND_PACKAGES = [
-  'cache', 'controller', 'cron_job', 'db', 'domain',
+  'cache', 'controller', 'db', 'domain',
   'handler', 'repository', 'route', 'service',
   'auth', 'config', 'middleware', 'utils'
 ];
@@ -46,7 +46,7 @@ async function Log(stack, level, pkg, message) {
       package: lowerPkg,
       message: message
     };
-    const token = process.env.LOG_API_TOKEN || process.env.REACT_APP_LOG_API_TOKEN || 'YOUR_AUTH_TOKEN_HERE';
+    const token = process.env.LOG_API_TOKEN || process.env.REACT_APP_LOG_API_TOKEN;
 
     const response = await axios.post('http://4.224.186.213/evaluation-service/logs', payload, {
       headers: {
